@@ -1,0 +1,40 @@
+# Keep only the two newest Yurudo releases and the two newest Chrome extension releases.
+
+name: Keep last two releases
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete older GitHub releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          keep_latest() {
+            local pattern="$1"
+            mapfile -t tags < <(
+              gh release list --repo "$GITHUB_REPOSITORY" --limit 200 --json tagName,publishedAt \
+                --jq --arg re "$pattern" '[.[] | select(.tagName | test($re))] | sort_by(.publishedAt) | reverse | .[].tagName'
+            )
+            local i=0
+            for tag in "${tags[@]}"; do
+              i=$((i + 1))
+              if [ "$i" -gt 2 ]; then
+                echo "Deleting $tag"
+                gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag
+              else
+                echo "Keeping $tag"
+              fi
+            done
+          }
+          keep_latest '^v[0-9]'
+          keep_latest '^chrome-extension-v'
