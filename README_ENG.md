@@ -8,10 +8,12 @@ Desktop downloader for YouTube and RuTube. Everyday use does not require a comma
 
 Releases: [https://github.com/PTah/video-downloader/releases](https://github.com/PTah/video-downloader/releases)
 
-- Windows app: `Yurudo-*-win-x64-portable.zip` from release `v0.7.13` — unpack and run `Yurudo.exe`
+- Windows app: `Yurudo-*-win-x64-portable.zip` from release `v0.7.14` — unpack and run `Yurudo.exe`
 - Chrome extension: `yurudo-chrome-v0.4.5.zip` — see [chrome-extension/README.md](./chrome-extension/README.md)
 
 On first start Yurudo **checks and, if needed, downloads** `yt-dlp`, `ffmpeg`, and `Node.js`, then periodically updates `yt-dlp`. You do not need PowerShell. If YouTube starts blocking downloads, start Yurudo again or retry the download so it can fetch a newer `yt-dlp`.
+
+Public videos are downloaded **without a YouTube login**. Saved cookies are used only when a specific video cannot be opened anonymously. Everyday downloads do not require signing in.
 
 ## yt-dlp in PowerShell (without the Yurudo window)
 
@@ -61,7 +63,7 @@ YouTube needs **yt-dlp**, **ffmpeg**, and **Node.js 22 or newer**.
 - **YouTube:** downloads go through **yt-dlp**. The app installs and updates `yt-dlp`, `ffmpeg`, and `Node.js`. If yt-dlp fails, the built-in engine is tried as a fallback.
 - **RuTube:** JSON → `m3u8`, fMP4 HLS download path.
 - **Mux:** `ffmpeg` combines video and audio into one `.mp4`.
-- **Cookies:** Netscape file, WebView2 sign-in window, optional **Chrome/Edge profile import** (Windows, Settings toggle).
+- **Cookies:** Netscape file, WebView2 sign-in window, optional **Chrome/Edge profile import**. Downloads start without an account; cookies are used only for videos that require a login.
 - **YouTube playlists:** Innertube enumeration (**Playlist URL** tab) — see below.
 
 Details and backlog: **[NATIVE_CODE_TODO.md](./NATIVE_CODE_TODO.md)**.
@@ -116,6 +118,6 @@ dotnet build .\VideoDownloader.sln
 
 ### YouTube cookies (optional)
 
-Point **Settings → YouTube cookies file** to a **Netscape** cookie jar, use **Sign in (browser)…** (WebView2), or enable **browser profile merge** (Chrome/Edge Default, Windows). Requires **WebView2 Runtime** for the built-in browser.
+Point **Settings → YouTube cookies file** to a **Netscape** cookie jar, use **Sign in (browser)…** (WebView2), or enable **browser profile merge** (Chrome/Edge Default, Windows). This is not required for ordinary videos: Yurudo tries an anonymous download first. Requires **WebView2 Runtime** for the built-in browser.
 
 Released binaries may refer to **Yurudo.exe**. Root docs: **README.md** (Russian), this file (English).

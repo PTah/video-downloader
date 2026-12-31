@@ -1492,6 +1492,8 @@ public partial class MainWindow : Window
             SkipDownloadWhenOutputFileExists = _skipIfFileExists,
             UseYtDlpForYouTube = !BuildFlags.NativeYouTubeOnly,
             YouTubeCookiesFilePath = _youTubeCookiesFilePath,
+            BrowserProfileCookieImportEnabled = _browserProfileCookieImportEnabled,
+            BrowserProfileCookieSource = _browserProfileCookieSource,
             TemporaryWorkFolder = _temporaryWorkFolder
         };
 

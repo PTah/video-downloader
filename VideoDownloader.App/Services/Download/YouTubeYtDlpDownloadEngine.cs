@@ -22,7 +22,40 @@ public sealed class YouTubeYtDlpDownloadEngine
         onLog?.Invoke($"yt-dlp: {tools.YtDlpPath}");
         onLog?.Invoke($"ffmpeg: {tools.FfmpegPath}");
         onLog?.Invoke($"node: {tools.NodePath}");
+        onLog?.Invoke(request.RussianLanguage
+            ? "YouTube: сначала без входа в аккаунт."
+            : "YouTube: trying without a signed-in account first.");
 
+        try
+        {
+            return await DownloadCoreAsync(request, tools, onLog, cancellationToken, useCookies: false)
+                .ConfigureAwait(false);
+        }
+        catch (YouTubeYtDlpException ex) when (
+            YouTubeAccountAccess.LooksLikeAccountRequired(ex.Output) &&
+            YouTubeAccountAccess.HasCookiesFile(request.YouTubeCookiesFilePath))
+        {
+            onLog?.Invoke(request.RussianLanguage
+                ? "Ролик без аккаунта не открывается. Повторяю скачивание с сохранённым входом YouTube."
+                : "This video needs a signed-in account. Retrying with the saved YouTube login.");
+            return await DownloadCoreAsync(request, tools, onLog, cancellationToken, useCookies: true)
+                .ConfigureAwait(false);
+        }
+        catch (YouTubeYtDlpException ex) when (YouTubeAccountAccess.LooksLikeBotCheck(ex.Output))
+        {
+            throw new InvalidOperationException(request.RussianLanguage
+                ? "YouTube просит подтвердить, что вы не бот. Вход в аккаунт для этого не используется, чтобы не рисковать баном. Подождите или смените сеть и повторите."
+                : "YouTube asked to confirm you are not a bot. The app does not send account cookies for that check, to avoid account risk. Wait or change network and retry.", ex);
+        }
+    }
+
+    private async Task<DownloadResult> DownloadCoreAsync(
+        DownloadRequest request,
+        ToolBootstrapper.ToolSet tools,
+        Action<string>? onLog,
+        CancellationToken cancellationToken,
+        bool useCookies)
+    {
         var outDir = request.OutputFolder;
         Directory.CreateDirectory(outDir);
 
@@ -58,7 +91,7 @@ public sealed class YouTubeYtDlpDownloadEngine
             "-o", template
         };
 
-        if (!string.IsNullOrWhiteSpace(request.YouTubeCookiesFilePath) && File.Exists(request.YouTubeCookiesFilePath))
+        if (useCookies && YouTubeAccountAccess.HasCookiesFile(request.YouTubeCookiesFilePath))
         {
             args.Add("--cookies");
             args.Add(request.YouTubeCookiesFilePath!);
@@ -109,6 +142,18 @@ public sealed class YouTubeYtDlpDownloadEngine
         string? finalPath = null;
         var candidatePaths = new List<string>();
         var wasAlreadyDownloaded = false;
+        var outputLines = new List<string>();
+        var outputLock = new object();
+
+        void Capture(string line)
+        {
+            lock (outputLock)
+            {
+                outputLines.Add(line);
+            }
+
+            onLog?.Invoke(line);
+        }
 
         p.OutputDataReceived += (_, e) =>
         {
@@ -118,7 +163,7 @@ public sealed class YouTubeYtDlpDownloadEngine
             }
 
             var line = e.Data!;
-            onLog?.Invoke(line);
+            Capture(line);
             if (line.Contains("already been downloaded", StringComparison.OrdinalIgnoreCase) ||
                 line.Contains("has already been downloaded", StringComparison.OrdinalIgnoreCase))
             {
@@ -136,7 +181,7 @@ public sealed class YouTubeYtDlpDownloadEngine
         {
             if (!string.IsNullOrWhiteSpace(e.Data))
             {
-                onLog?.Invoke(e.Data!);
+                Capture(e.Data!);
             }
         };
 
@@ -156,7 +201,13 @@ public sealed class YouTubeYtDlpDownloadEngine
 
         if (p.ExitCode != 0)
         {
-            throw new InvalidOperationException($"yt-dlp failed with exit code {p.ExitCode}.");
+            string output;
+            lock (outputLock)
+            {
+                output = string.Join(Environment.NewLine, outputLines);
+            }
+
+            throw new YouTubeYtDlpException($"yt-dlp failed with exit code {p.ExitCode}.", output);
         }
 
         if (string.IsNullOrWhiteSpace(finalPath) || !File.Exists(finalPath))
@@ -185,6 +236,17 @@ public sealed class YouTubeYtDlpDownloadEngine
         var fi = new FileInfo(finalPath);
         request.Progress?.Report(new DownloadProgress(fi.Length, fi.Length, 1, 1, "yt-dlp done"));
         return new DownloadResult(fi.FullName, fi.Length, fi.LastWriteTimeUtc, wasAlreadyDownloaded);
+    }
+
+    private sealed class YouTubeYtDlpException : InvalidOperationException
+    {
+        public YouTubeYtDlpException(string message, string output)
+            : base(string.IsNullOrWhiteSpace(output) ? message : message + Environment.NewLine + output)
+        {
+            Output = output ?? string.Empty;
+        }
+
+        public string Output { get; }
     }
 
     private static string BuildOutputTemplate(string? outputFileName)

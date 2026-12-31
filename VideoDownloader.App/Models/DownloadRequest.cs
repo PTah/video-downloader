@@ -21,8 +21,15 @@ public sealed record DownloadRequest(
 
     /// <summary>
     /// Optional Netscape cookies path for YouTube requests.
+    /// Used only when a video cannot be opened without a signed-in account.
     /// </summary>
     public string? YouTubeCookiesFilePath { get; init; }
+
+    /// <summary>When true, native YouTube retry may merge cookies from the local Chrome/Edge profile.</summary>
+    public bool BrowserProfileCookieImportEnabled { get; init; }
+
+    /// <summary>Chrome or Edge profile source for the optional cookie retry.</summary>
+    public string? BrowserProfileCookieSource { get; init; }
 
     /// <summary>
     /// Optional temporary work folder for intermediate files.

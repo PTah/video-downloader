@@ -663,8 +663,8 @@ public partial class SettingsWindow : Window
             ? "\u0424\u0430\u0439\u043b cookies YouTube (\u043d\u0435\u043e\u0431\u044f\u0437\u0430\u0442\u0435\u043b\u044c\u043d\u043e, \u0444\u043e\u0440\u043c\u0430\u0442 Netscape)"
             : "YouTube cookies file (optional, Netscape format)";
         CookiesOptionalHintText.Text = ru
-            ? "\u041a\u043d\u043e\u043f\u043a\u0430 «\u0412\u0445\u043e\u0434 \u0432 YouTube…» \u043e\u0442\u043a\u0440\u044b\u0432\u0430\u0435\u0442 \u043e\u043a\u043d\u043e \u0432\u0445\u043e\u0434\u0430 \u0438 \u0441\u043e\u0445\u0440\u0430\u043d\u044f\u0435\u0442 cookies \u0430\u0432\u0442\u043e\u043c\u0430\u0442\u0438\u0447\u0435\u0441\u043a\u0438. \u0414\u043b\u044f \u043f\u0443\u0431\u043b\u0438\u0447\u043d\u044b\u0445 \u0440\u043e\u043b\u0438\u043a\u043e\u0432 cookies \u043d\u0435 \u043d\u0443\u0436\u043d\u044b."
-            : "Use «Sign in (browser)…» to log in via the built-in window and save cookies automatically. Cookies are not needed for simple public videos.";
+            ? "Кнопка «Вход в YouTube…» сохраняет cookies. Для обычных открытых роликов вход не используется. Cookies подключаются только если ролик без аккаунта не открывается."
+            : "«Sign in (browser)…» saves cookies. Public videos are downloaded without a login. Cookies are used only when a video cannot be opened anonymously.";
         TempFolderLabel.Text = ru
             ? "\u0412\u0440\u0435\u043c\u0435\u043d\u043d\u0430\u044f \u043f\u0430\u043f\u043a\u0430 (\u043d\u0435\u043e\u0431\u044f\u0437\u0430\u0442\u0435\u043b\u044c\u043d\u043e)"
             : "Temporary work folder (optional)";

@@ -50,8 +50,8 @@ public partial class HelpWindow : Window
 
         doc.Blocks.Add(H(ru ? "Cookies для YouTube (по желанию)" : "YouTube cookies (optional)"));
         doc.Blocks.Add(P(ru
-            ? "Для части роликов (возраст, регион, вход в аккаунт) нужны актуальные cookies. Проще всего: «Вход в YouTube…» — встроенный браузер (WebView2), войти при необходимости и сохранить файл Netscape."
-            : "Some videos (age-gating, region, signed-in content) need fresh cookies. Easiest: «Sign in (browser)…» — built-in WebView2, sign in if needed, save a Netscape cookie file."));
+            ? "Обычные открытые ролики Юрудо качает без входа в YouTube и не отдаёт cookies в yt-dlp. Сохранённый вход используется только если ролик без аккаунта не открывается: возраст, закрытый доступ, «только для участников». Проще всего: «Вход в YouTube…» — встроенный браузер (WebView2), войти при необходимости и сохранить файл Netscape."
+            : "Public videos are downloaded without a YouTube login, and cookies are not sent to yt-dlp by default. A saved login is used only when a video cannot be opened anonymously (age, private, members-only). Easiest: «Sign in (browser)…» — built-in WebView2, sign in if needed, save a Netscape cookie file."));
         doc.Blocks.Add(P(ru
             ? "Либо укажите готовый cookies.txt (Netscape) вручную — «Обзор…». Для WebView2 на ПК нужен Microsoft Edge WebView2 Runtime (Evergreen), обычно уже установлен вместе с Edge."
             : "Or point to an existing Netscape cookies.txt via «Browse…». WebView2 requires the Microsoft Edge WebView2 Runtime (Evergreen), commonly installed with Edge."));
