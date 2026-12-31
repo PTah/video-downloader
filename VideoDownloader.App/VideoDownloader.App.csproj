@@ -1,0 +1,31 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>Yurudo</AssemblyName>
+    <RootNamespace>VideoDownloader.App</RootNamespace>
+    <!-- Single source of truth: bump <Version> only; file / About / properties follow. -->
+    <Version>0.7.12</Version>
+    <AssemblyVersion>0.7.12.0</AssemblyVersion>
+    <FileVersion>0.7.12.0</FileVersion>
+    <InformationalVersion>$(Version)</InformationalVersion>
+    <AssemblyTitle>Yurudo</AssemblyTitle>
+    <Product>Yurudo</Product>
+    <Company>Papa Tramp</Company>
+    <!-- Windows .exe / Alt+Tab icon -->
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+    <None Include="Assets\app-icon-source.png" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.10" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3912.50" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,66 @@
+name: Chrome extension release
+
+on:
+  push:
+    branches: [main, chrome-extension]
+    paths:
+      - "chrome-extension/manifest.json"
+      - "chrome-extension/**"
+      - "scripts/package-chrome-extension.ps1"
+      - "scripts/smoke-chrome-extension.ps1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  smoke-pack-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Read version
+        id: ver
+        run: |
+          v=$(node -p "require('./chrome-extension/manifest.json').version")
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "tag=chrome-extension-v$v" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke test
+        shell: pwsh
+        run: ./scripts/smoke-chrome-extension.ps1
+
+      - name: Create zip
+        run: |
+          cd chrome-extension
+          zip -r "../yurudo-chrome-v${{ steps.ver.outputs.version }}.zip" .
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: yurudo-chrome-v${{ steps.ver.outputs.version }}
+          path: yurudo-chrome-v${{ steps.ver.outputs.version }}.zip
+
+      - name: Create GitHub Release if tag missing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.ver.outputs.tag }}"
+          VER="${{ steps.ver.outputs.version }}"
+          if gh release view "$TAG" --repo "${{ github.repository }}" 2>/dev/null; then
+            echo "Release $TAG already exists — upload artifact only."
+            gh release upload "$TAG" "yurudo-chrome-v${VER}.zip" --repo "${{ github.repository }}" --clobber
+            exit 0
+          fi
+          NOTES="## Yurudo Chrome Extension v${VER}
+
+          Скачайте **yurudo-chrome-v${VER}.zip**, распакуйте, загрузите через chrome://extensions/ (режим разработчика).
+
+          Подробнее: [chrome-extension/README.md](https://github.com/${{ github.repository }}/blob/main/chrome-extension/README.md)"
+          gh release create "$TAG" "yurudo-chrome-v${VER}.zip" \
+            --repo "${{ github.repository }}" \
+            --target "${{ github.ref_name }}" \
+            --title "Yurudo Chrome Extension v${VER}" \
+            --notes "$NOTES"

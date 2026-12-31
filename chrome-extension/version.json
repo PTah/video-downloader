@@ -1,0 +1,8 @@
+{
+  "version": "0.4.5",
+  "branch": "main",
+  "releasePage": "https://github.com/PTah/video-downloader/releases",
+  "versionManifest": "https://raw.githubusercontent.com/PTah/video-downloader/main/chrome-extension/version.json",
+  "installGuide": "https://github.com/PTah/video-downloader/blob/main/chrome-extension/README.md",
+  "releaseNotes": "Public GitHub releases and install links."
+}

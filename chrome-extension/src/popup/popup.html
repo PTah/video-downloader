@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Yurudo</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Yurudo</h1>
+      <p class="subtitle">YouTube / RuTube · v0.4.0</p>
+    </header>
+
+    <nav class="tabs">
+      <button type="button" class="tab active" data-tab="download">Скачать</button>
+      <button type="button" class="tab" data-tab="settings">Настройки</button>
+    </nav>
+
+    <section id="panel-download" class="panel active">
+      <label class="field">
+        <span>URL (видео или плейлист)</span>
+        <input id="page-url" type="url" placeholder="https://www.youtube.com/watch?v=…" />
+      </label>
+
+      <label class="field">
+        <span>Качество (YouTube)</span>
+        <select id="quality">
+          <option value="best">Лучшее</option>
+          <option value="1440">1440p</option>
+          <option value="1080">1080p</option>
+          <option value="720">720p</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Имя файла (пусто = из title)</span>
+        <input id="custom-filename" type="text" placeholder="my-video" />
+      </label>
+
+      <div id="progress-wrap" class="progress-wrap hidden" aria-live="polite">
+        <div class="progress-label">
+          <span id="progress-stage">Загрузка…</span>
+          <span id="progress-percent">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="row">
+        <button id="download-btn" type="button">Скачать</button>
+        <button id="cancel-btn" type="button" class="secondary" disabled>Стоп</button>
+      </div>
+      <div class="row">
+        <button id="parse-playlist-btn" type="button" class="secondary">Разобрать плейлист</button>
+        <button id="open-options-btn" type="button" class="secondary">Панель</button>
+      </div>
+
+      <pre id="log" aria-live="polite"></pre>
+    </section>
+
+    <section id="panel-settings" class="panel">
+      <label class="checkbox">
+        <input id="geo-bypass" type="checkbox" checked />
+        <span>Geo-bypass (Innertube gl)</span>
+      </label>
+
+      <label class="field">
+        <span>Подпапка загрузок</span>
+        <input id="download-subfolder" type="text" placeholder="Yurudo" />
+      </label>
+
+      <label class="checkbox">
+        <input id="skip-archived" type="checkbox" checked />
+        <span>Пропускать из архива</span>
+      </label>
+
+      <label class="checkbox">
+        <input id="force-redownload" type="checkbox" />
+        <span>Скачать снова (игнорировать архив)</span>
+      </label>
+
+      <label class="field">
+        <span>Лимит плейлиста (0 = без лимита)</span>
+        <input id="playlist-max" type="number" min="0" step="1" value="0" />
+      </label>
+
+      <label class="field">
+        <span>DASH (YouTube)</span>
+        <select id="dash-mode">
+          <option value="mux">JS remux → один .mp4</option>
+          <option value="separate">Два файла</option>
+        </select>
+      </label>
+
+      <label class="checkbox">
+        <input id="rutube-stream" type="checkbox" checked />
+        <span>RuTube: выбор файла (мин. RAM)</span>
+      </label>
+
+      <hr />
+
+      <label class="checkbox">
+        <input id="proxy-enabled" type="checkbox" />
+        <span>HTTP(S) прокси</span>
+      </label>
+      <label class="field">
+        <span>Proxy URL</span>
+        <input id="proxy-url" type="url" placeholder="http://127.0.0.1:8080" />
+      </label>
+
+      <label class="field">
+        <span>Netscape cookies</span>
+        <textarea id="netscape-cookies" rows="4" placeholder="# .youtube.com …"></textarea>
+      </label>
+      <p id="cookie-stats" class="hint"></p>
+    </section>
+
+    <p class="hint footer-hint">
+      Плейлист: YouTube <code>list=</code>, RuTube <code>/plst/ID</code>. Длинные задачи — «Панель».
+    </p>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

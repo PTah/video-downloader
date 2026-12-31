@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Yurudo — настройки</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Yurudo — настройки и журнал</h1>
+      <p>Страница не закрывается при скачивании (в отличие от popup).</p>
+    </header>
+
+    <section>
+      <h2>Загрузки</h2>
+      <label class="field">
+        <span>Подпапка в «Загрузках»</span>
+        <input id="download-subfolder" type="text" placeholder="Yurudo" />
+      </label>
+      <label class="checkbox">
+        <input id="skip-archived" type="checkbox" checked />
+        <span>Пропускать уже скачанные video ID (архив)</span>
+      </label>
+      <label class="field">
+        <span>Пауза между роликами плейлиста (мс)</span>
+        <input id="playlist-delay" type="number" min="0" step="100" value="800" />
+      </label>
+      <label class="field">
+        <span>Лимит плейлиста (0 = все)</span>
+        <input id="playlist-max" type="number" min="0" step="1" value="0" />
+      </label>
+      <label class="checkbox">
+        <input id="force-redownload" type="checkbox" />
+        <span>Принудительная перезагрузка (игнор архива)</span>
+      </label>
+      <label class="field">
+        <span>Имя файла по умолчанию (пусто = title)</span>
+        <input id="custom-filename" type="text" placeholder="my-video" />
+      </label>
+      <button id="clear-archive" type="button" class="secondary">Очистить архив</button>
+    </section>
+
+    <section>
+      <h2>YouTube</h2>
+      <label class="field">
+        <span>Качество</span>
+        <select id="quality">
+          <option value="best">Лучшее</option>
+          <option value="1440">1440p</option>
+          <option value="1080">1080p</option>
+          <option value="720">720p</option>
+        </select>
+      </label>
+      <label class="checkbox">
+        <input id="geo-bypass" type="checkbox" checked />
+        <span>Geo-bypass</span>
+      </label>
+      <label class="field">
+        <span>DASH</span>
+        <select id="dash-mode">
+          <option value="mux">JS remux → один .mp4</option>
+          <option value="separate">Два файла</option>
+        </select>
+      </label>
+      <label class="checkbox">
+        <input id="googlevideo-parallel" type="checkbox" checked />
+        <span>Parallel Range для googlevideo (быстрее DASH)</span>
+      </label>
+    </section>
+
+    <section>
+      <h2>RuTube</h2>
+      <label class="checkbox">
+        <input id="rutube-stream" type="checkbox" checked />
+        <span>Popup: File System Access (минимум RAM)</span>
+      </label>
+      <label class="checkbox">
+        <input id="rutube-offscreen" type="checkbox" checked />
+        <span>Фон: offscreen + IndexedDB</span>
+      </label>
+    </section>
+
+    <section>
+      <h2>Обновления</h2>
+      <p id="update-status" class="hint">Локальная версия: …</p>
+      <label class="checkbox">
+        <input id="update-check-enabled" type="checkbox" checked />
+        <span>Проверять GitHub раз в 12 часов (только уведомление)</span>
+      </label>
+      <div class="row-buttons">
+        <button id="check-updates-btn" type="button">Проверить сейчас</button>
+        <button id="open-releases-btn" type="button" class="secondary">GitHub Releases</button>
+      </div>
+      <details class="update-help">
+        <summary>Как работает автообновление?</summary>
+        <p>
+          Расширение <strong>не может</strong> само перезаписать код из GitHub — так устроен Chrome
+          для «распакованных» установок. Yurudo сравнивает вашу версию с
+          <code>version.json</code> на GitHub и показывает badge ↑ и уведомление.
+          Обновление вручную: <code>git pull</code> → «Обновить» на
+          <code>chrome://extensions/</code> или скачайте zip из Releases.
+        </p>
+        <p>
+          Настоящее автообновление без действий пользователя возможно только через
+          <strong>Chrome Web Store</strong> или корпоративную политику (CRX + update_url).
+        </p>
+      </details>
+    </section>
+
+    <section>
+      <h2>Сеть и cookies</h2>
+      <label class="checkbox">
+        <input id="proxy-enabled" type="checkbox" />
+        <span>HTTP(S) прокси</span>
+      </label>
+      <label class="field">
+        <span>Proxy URL</span>
+        <input id="proxy-url" type="url" placeholder="http://127.0.0.1:8080" />
+      </label>
+      <label class="field">
+        <span>Netscape cookies (YouTube)</span>
+        <textarea id="netscape-cookies" rows="8"></textarea>
+      </label>
+      <div class="row-buttons">
+        <button id="export-cookies-btn" type="button" class="secondary">
+          Экспорт cookies браузера → textarea
+        </button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Резервная копия настроек</h2>
+      <div class="row-buttons">
+        <button id="export-settings-btn" type="button" class="secondary">Экспорт JSON</button>
+        <label class="file-btn secondary">
+          Импорт JSON
+          <input id="import-settings-file" type="file" accept="application/json,.json" hidden />
+        </label>
+      </div>
+    </section>
+
+    <section>
+      <h2>Текущая задача</h2>
+      <div id="job-progress" class="job-progress hidden">
+        <div class="progress-label">
+          <span id="job-stage">Загрузка…</span>
+          <span id="job-percent">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div id="job-fill" class="progress-fill"></div>
+        </div>
+      </div>
+      <pre id="job-log"></pre>
+    </section>
+
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

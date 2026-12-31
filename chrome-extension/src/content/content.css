@@ -1,0 +1,46 @@
+#yurudo-download-btn {
+  margin-right: 8px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 18px;
+  font: 600 13px/1 "Segoe UI", system-ui, sans-serif;
+  cursor: pointer;
+  background: #1e4078;
+  color: #fff;
+}
+
+#yurudo-download-btn:hover {
+  background: #163060;
+}
+
+#yurudo-download-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+#yurudo-toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 2147483647;
+  max-width: 360px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: rgba(20, 30, 50, 0.94);
+  color: #fff;
+  font: 13px/1.4 "Segoe UI", system-ui, sans-serif;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.2s, transform 0.2s;
+  pointer-events: none;
+}
+
+#yurudo-toast.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+#yurudo-toast.error {
+  background: rgba(120, 24, 24, 0.94);
+}

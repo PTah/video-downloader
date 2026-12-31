@@ -1,0 +1,126 @@
+body {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  max-width: 720px;
+  margin: 24px auto;
+  padding: 0 16px 40px;
+  line-height: 1.4;
+}
+
+section {
+  margin-bottom: 28px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #ddd;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.checkbox {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+input,
+select,
+textarea {
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+textarea {
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+}
+
+button {
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: none;
+  background: #1e4078;
+  color: #fff;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: #eef2f8;
+  color: #111;
+  border: 1px solid #ccc;
+}
+
+#job-log {
+  min-height: 120px;
+  background: #f7f9fc;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 10px;
+  white-space: pre-wrap;
+  font-size: 12px;
+}
+
+.row-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.update-help {
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+.update-help summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+#update-status.update-available {
+  color: #c0392b;
+  font-weight: 600;
+}
+
+.file-btn {
+  display: inline-block;
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  background: #eef2f8;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.job-progress {
+  margin-bottom: 12px;
+}
+
+.job-progress.hidden {
+  display: none;
+}
+
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.progress-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: #dde3ec;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #1e4078, #3d7dd6);
+  transition: width 0.2s ease;
+}
