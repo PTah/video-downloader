@@ -10,8 +10,11 @@
 2. Интернет.
 3. Программа **yt-dlp** — она скачивает ролик.
 4. Программа **ffmpeg** — она склеивает картинку и звук в один файл `.mp4`. Без неё часть роликов сохранится двумя файлами или без звука.
+5. Программа **Node.js** версии 22 или новее — она нужна yt-dlp, чтобы скачивать ролики с YouTube.
 
 Отдельно ставить Python не нужно, если берёте готовый `yt-dlp.exe`.
+
+Если вам проще пользоваться окном, а не командами, поставьте программу **Yurudo**: она сама скачает yt-dlp, ffmpeg и Node.js. Эта страница — только про ручной запуск yt-dlp.
 
 ## Шаг 1. Открыть PowerShell
 
@@ -21,7 +24,7 @@
 
 Появится синее или чёрное окно. В нём можно вставлять команды: правая кнопка мыши обычно вставляет текст. После команды нажимайте **Enter**.
 
-## Шаг 2. Установить yt-dlp и ffmpeg
+## Шаг 2. Установить yt-dlp, ffmpeg и Node.js
 
 Скопируйте строку целиком, вставьте в PowerShell и нажмите Enter:
 
@@ -31,22 +34,24 @@ winget install --id yt-dlp.yt-dlp -e --accept-package-agreements --accept-source
 
 Дождитесь окончания. Если Windows спросит разрешение — согласитесь.
 
-Затем так же установите ffmpeg:
+Затем так же установите ffmpeg и Node.js:
 
 ```powershell
 winget install --id Gyan.FFmpeg -e --accept-package-agreements --accept-source-agreements
+winget install --id OpenJS.NodeJS.LTS -e --accept-package-agreements --accept-source-agreements
 ```
 
 Закройте окно PowerShell и откройте его снова. Иначе компьютер ещё не увидит новые программы.
 
-Проверка — две команды по очереди:
+Проверка — три команды по очереди:
 
 ```powershell
 yt-dlp --version
 ffmpeg -version
+node --version
 ```
 
-Если в ответ появились номер версии и сведения о ffmpeg, установка удалась.
+Если в ответ появились номера версий, установка удалась. У Node.js должно быть **v22** или новее.
 
 ### Если `winget` не найден
 
@@ -55,7 +60,8 @@ ffmpeg -version
 3. Создайте папку, например `C:\Tools\yt-dlp`, и положите туда `yt-dlp.exe`.
 4. Скачайте ffmpeg для Windows (сборка Gyan): [https://www.gyan.dev/ffmpeg/builds/](https://www.gyan.dev/ffmpeg/builds/) — пакет **ffmpeg-release-essentials.zip**.
 5. Распакуйте zip и скопируйте `ffmpeg.exe` в ту же папку `C:\Tools\yt-dlp`.
-6. В PowerShell перейдите в эту папку:
+6. Скачайте Node.js 22 или новее: [https://nodejs.org/](https://nodejs.org/) — установщик **LTS** для Windows. После установки закройте и снова откройте PowerShell.
+7. В PowerShell перейдите в эту папку:
 
 ```powershell
 cd C:\Tools\yt-dlp
@@ -85,7 +91,7 @@ cd $HOME\Videos\YouTube
 3. В PowerShell вставьте команду, подставив свой адрес **в кавычках**:
 
 ```powershell
-yt-dlp -f "bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b" --merge-output-format mp4 "https://www.youtube.com/watch?v=XXXXXXXXXXX"
+yt-dlp --js-runtimes node -f "bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b" --merge-output-format mp4 "https://www.youtube.com/watch?v=XXXXXXXXXXX"
 ```
 
 Что означают ключи:
@@ -99,13 +105,13 @@ yt-dlp -f "bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b" --merge-output-format mp4 "htt
 Простой вариант, если предыдущая команда слишком длинная:
 
 ```powershell
-yt-dlp --merge-output-format mp4 "ВСТАВЬТЕ_ССЫЛКУ_СЮДА"
+yt-dlp --js-runtimes node --merge-output-format mp4 "ВСТАВЬТЕ_ССЫЛКУ_СЮДА"
 ```
 
 ## Шаг 5. Скачать только звук
 
 ```powershell
-yt-dlp -x --audio-format mp3 "ВСТАВЬТЕ_ССЫЛКУ_СЮДА"
+yt-dlp --js-runtimes node -x --audio-format mp3 "ВСТАВЬТЕ_ССЫЛКУ_СЮДА"
 ```
 
 ## Шаг 6. Плейлист
@@ -113,13 +119,13 @@ yt-dlp -x --audio-format mp3 "ВСТАВЬТЕ_ССЫЛКУ_СЮДА"
 Ссылка на плейлист содержит `list=`. Пример:
 
 ```powershell
-yt-dlp --yes-playlist --merge-output-format mp4 "https://www.youtube.com/playlist?list=XXXXXXXX"
+yt-dlp --js-runtimes node --yes-playlist --merge-output-format mp4 "https://www.youtube.com/playlist?list=XXXXXXXX"
 ```
 
 Чтобы скачать только первые 5 роликов:
 
 ```powershell
-yt-dlp --yes-playlist --playlist-end 5 --merge-output-format mp4 "https://www.youtube.com/playlist?list=XXXXXXXX"
+yt-dlp --js-runtimes node --yes-playlist --playlist-end 5 --merge-output-format mp4 "https://www.youtube.com/playlist?list=XXXXXXXX"
 ```
 
 Не ставьте огромные плейлисты «на ночь», если не уверены в свободном месте на диске.
@@ -147,7 +153,7 @@ winget upgrade --id yt-dlp.yt-dlp -e
 3. Если ролик «только для вошедших» или с возрастным ограничением, можно взять cookies из браузера, где вы уже вошли в YouTube. **Закройте Chrome полностью**, затем:
 
 ```powershell
-yt-dlp --cookies-from-browser chrome --merge-output-format mp4 "ВСТАВЬТЕ_ССЫЛКУ_СЮДА"
+yt-dlp --js-runtimes node --cookies-from-browser chrome --merge-output-format mp4 "ВСТАВЬТЕ_ССЫЛКУ_СЮДА"
 ```
 
 Для Edge замените `chrome` на `edge`.
@@ -168,10 +174,10 @@ yt-dlp --cookies-from-browser chrome --merge-output-format mp4 "ВСТАВЬТЕ
 cd $HOME\Videos
 
 # скачать ролик в mp4
-yt-dlp --merge-output-format mp4 "ССЫЛКА"
+yt-dlp --js-runtimes node --merge-output-format mp4 "ССЫЛКА"
 
 # скачать звук mp3
-yt-dlp -x --audio-format mp3 "ССЫЛКА"
+yt-dlp --js-runtimes node -x --audio-format mp3 "ССЫЛКА"
 
 # обновить программу
 winget upgrade --id yt-dlp.yt-dlp -e

@@ -22,7 +22,7 @@ public sealed class UserSettings
     public string? YouTubeCookiesFilePath { get; set; }
 
     /// <summary>If true, use yt-dlp process for YouTube downloads.</summary>
-    public bool UseYtDlpForYouTube { get; set; } = false;
+    public bool UseYtDlpForYouTube { get; set; } = true;
 
     /// <summary>Optional temp working folder for downloads/conversion.</summary>
     public string? TemporaryWorkFolder { get; set; }
@@ -176,7 +176,6 @@ public static class UserSettingsStore
             }
             if (!json.Contains("UseYtDlpForYouTube", StringComparison.Ordinal))
             {
-                // Builds with NativeYouTubeOnly never used yt-dlp for downloads; keep migrated installs on native path.
                 settings.UseYtDlpForYouTube = !BuildFlags.NativeYouTubeOnly;
             }
 
@@ -205,10 +204,7 @@ public static class UserSettingsStore
                 settings.BrowserProfileCookieSource = BrowserProfileCookieSourceValues.Chrome;
             }
 
-            if (BuildFlags.NativeYouTubeOnly)
-            {
-                settings.UseYtDlpForYouTube = false;
-            }
+            settings.UseYtDlpForYouTube = !BuildFlags.NativeYouTubeOnly;
 
             return settings;
         }

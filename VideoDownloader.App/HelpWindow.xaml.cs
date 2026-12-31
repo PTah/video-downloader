@@ -20,18 +20,18 @@ public partial class HelpWindow : Window
         var doc = new FlowDocument();
 
         var h0 = H(ru
-            ? "YouTube: нативный движок"
-            : "YouTube: native engine");
+            ? "YouTube: yt-dlp"
+            : "YouTube: yt-dlp");
         h0.Margin = new Thickness(0, 0, 0, 4);
         doc.Blocks.Add(h0);
         doc.Blocks.Add(P(ru
-            ? "Эта сборка качает YouTube со страницы ролика и через Innertube (клиент VISIONOS и запасные профили). Для склейки DASH (отдельное видео + аудио) в один .mp4 нужен ffmpeg (stream copy)."
-            : "This build downloads YouTube from the watch page and Innertube (VISIONOS plus fallbacks). ffmpeg is required to mux DASH (separate video+audio) into a single .mp4 (stream copy)."));
+            ? "Программа сама скачивает и обновляет yt-dlp, ffmpeg и Node.js. Отдельно ставить их и открывать PowerShell не нужно. Если yt-dlp не справится, Юрудо пробует встроенный движок."
+            : "The app downloads and updates yt-dlp, ffmpeg, and Node.js. You do not need PowerShell or a separate install. If yt-dlp fails, Yurudo tries the built-in engine."));
 
         doc.Blocks.Add(H(ru ? "ffmpeg" : "ffmpeg"));
         doc.Blocks.Add(P(ru
-            ? "Удобная portable-схема: положить рядом с приложением .\\tools\\ffmpeg.exe. Также поддерживается ffmpeg в системном PATH."
-            : "Portable layout: place .\\tools\\ffmpeg.exe next to the app. A system ffmpeg on PATH also works."));
+            ? "ffmpeg нужен, чтобы склеить видео и звук в один .mp4. Юрудо кладёт его в папку tools рядом с программой или в %LocalAppData%\\Yurudo\\tools."
+            : "ffmpeg muxes video and audio into one .mp4. Yurudo stores it in tools next to the app or in %LocalAppData%\\Yurudo\\tools."));
 
         doc.Blocks.Add(H(ru ? "RuTube" : "RuTube"));
         doc.Blocks.Add(P(ru
@@ -78,14 +78,10 @@ public partial class HelpWindow : Window
             ? "Опция расширенного логирования пишет подробности в dl_app.log (HTTP, этапы теста cookies и т.д.)."
             : "Extended logging writes more detail to dl_app.log (HTTP, cookie test phases, etc.)."));
 
-        doc.Blocks.Add(H(ru ? "Сборка yt-dlp" : "yt-dlp build mode"));
+        doc.Blocks.Add(H(ru ? "Обновление yt-dlp" : "yt-dlp updates"));
         doc.Blocks.Add(P(ru
-            ? BuildFlags.NativeYouTubeOnly
-                ? "В этой сборке YouTube всегда обрабатывается нативным движком; режим yt-dlp для YouTube отключён."
-                : "При необходимости можно включить резервный режим yt-dlp для YouTube (нужны yt-dlp, ffmpeg, node) — см. README.md / README_ENG.md в репозитории."
-            : BuildFlags.NativeYouTubeOnly
-                ? "This build always uses the native YouTube engine; yt-dlp mode for YouTube is not available."
-                : "You can enable optional yt-dlp fallback for YouTube (requires yt-dlp, ffmpeg, node) — see README_ENG.md / README.md in the repo."));
+            ? "При запуске и перед скачиванием Юрудо проверяет yt-dlp и при необходимости обновляет его. Если YouTube снова начнёт качаться после обновления yt-dlp, отдельно ничего делать не нужно."
+            : "On startup and before a download, Yurudo checks yt-dlp and updates it when needed."));
 
         doc.Blocks.Add(H(ru ? "Ссылки" : "Links"));
         doc.Blocks.Add(MakeLinkParagraph("ffmpeg (Windows builds)", "https://github.com/GyanD/codexffmpeg/releases"));

@@ -86,11 +86,7 @@ public partial class MainWindow : Window
         _uiRussian = settings.RussianLanguage;
         _skipIfFileExists = settings.SkipDownloadWhenOutputFileExists;
         _youTubeCookiesFilePath = settings.YouTubeCookiesFilePath;
-        _useYtDlpForYouTube = settings.UseYtDlpForYouTube;
-        if (BuildFlags.NativeYouTubeOnly)
-        {
-            _useYtDlpForYouTube = false;
-        }
+        _useYtDlpForYouTube = !BuildFlags.NativeYouTubeOnly;
         _temporaryWorkFolder = settings.TemporaryWorkFolder;
         _networkDiagnosticLog = settings.NetworkDiagnosticLog;
         _youtubeConnectTimeoutSeconds = settings.YouTubeConnectTimeoutSeconds;
@@ -129,6 +125,24 @@ public partial class MainWindow : Window
             },
             archiveStore,
             new SmartDownloadEngine());
+
+        Loaded += async (_, _) =>
+        {
+            try
+            {
+                AppendLog(_uiRussian
+                    ? "Проверяю yt-dlp, ffmpeg и Node.js. Если их нет — скачаю сама."
+                    : "Checking yt-dlp, ffmpeg and Node.js. Missing tools will be downloaded.");
+                await Services.Tools.ToolBootstrapper.EnsureAsync(
+                    msg => Dispatcher.BeginInvoke(new Action(() => AppendLog(msg))),
+                    CancellationToken.None,
+                    _uiRussian).ConfigureAwait(true);
+            }
+            catch (Exception ex)
+            {
+                AppendLog((_uiRussian ? "Не удалось подготовить инструменты: " : "Could not prepare tools: ") + ex.Message);
+            }
+        };
 
         Closed += (_, _) =>
         {
@@ -1476,7 +1490,7 @@ public partial class MainWindow : Window
             _uiRussian)
         {
             SkipDownloadWhenOutputFileExists = _skipIfFileExists,
-            UseYtDlpForYouTube = BuildFlags.NativeYouTubeOnly ? false : _useYtDlpForYouTube,
+            UseYtDlpForYouTube = !BuildFlags.NativeYouTubeOnly,
             YouTubeCookiesFilePath = _youTubeCookiesFilePath,
             TemporaryWorkFolder = _temporaryWorkFolder
         };

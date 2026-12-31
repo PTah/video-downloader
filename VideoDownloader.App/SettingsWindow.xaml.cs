@@ -119,12 +119,10 @@ public partial class SettingsWindow : Window
 
         ApplyLocalizedStrings(russianUi);
 
-        if (BuildFlags.NativeYouTubeOnly)
-        {
-            UseYtDlpForYouTube = false;
-            UseYtDlpForYouTubeCheckBox.IsChecked = false;
-            UseYtDlpForYouTubeCheckBox.Visibility = Visibility.Collapsed;
-        }
+        UseYtDlpForYouTube = !BuildFlags.NativeYouTubeOnly;
+        UseYtDlpForYouTubeCheckBox.IsChecked = UseYtDlpForYouTube;
+        UseYtDlpForYouTubeCheckBox.Visibility = Visibility.Collapsed;
+        UseYtDlpForYouTubeCheckBox.IsEnabled = false;
     }
 
     private void LanguageComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -601,9 +599,7 @@ public partial class SettingsWindow : Window
         var tempPath = TempFolderTextBox.Text.Trim();
         TemporaryWorkFolder = string.IsNullOrWhiteSpace(tempPath) ? null : tempPath;
 
-        UseYtDlpForYouTube = BuildFlags.NativeYouTubeOnly
-            ? false
-            : UseYtDlpForYouTubeCheckBox.IsChecked != false;
+        UseYtDlpForYouTube = !BuildFlags.NativeYouTubeOnly;
         NetworkDiagnosticLog = NetworkDiagnosticLogCheckBox.IsChecked == true;
 
         YouTubeConnectTimeoutSeconds = ParseBoundedInt(
@@ -681,8 +677,8 @@ public partial class SettingsWindow : Window
             : "Test cookies file";
         BrowseTempFolderButton.Content = ru ? "\u041e\u0431\u0437\u043e\u0440..." : "Browse...";
         UseYtDlpForYouTubeText.Text = ru
-            ? "\u0420\u0435\u0436\u0438\u043c yt-dlp \u043e\u0442\u043a\u043b\u044e\u0447\u0451\u043d \u0432 \u044d\u0442\u043e\u0439 \u0441\u0431\u043e\u0440\u043a\u0435."
-            : "yt-dlp mode is disabled in this build.";
+            ? "YouTube скачивается через yt-dlp. Программа сама ставит и обновляет yt-dlp, ffmpeg и Node.js."
+            : "YouTube is downloaded with yt-dlp. The app installs and updates yt-dlp, ffmpeg, and Node.js.";
         PortableToolsHintText.Text = ru
             ? "\u041d\u0430\u0442\u0438\u0432\u043d\u044b\u0439 YouTube: \u0434\u043e\u0441\u0442\u0430\u0442\u043e\u0447\u043d\u043e ffmpeg \u0432 PATH \u0438\u043b\u0438 .\\tools\\ffmpeg.exe."
             : "Native YouTube needs ffmpeg on PATH or .\\tools\\ffmpeg.exe.";

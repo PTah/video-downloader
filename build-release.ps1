@@ -17,7 +17,7 @@
     Не скачивать внешние exe (только приложение).
 
 .PARAMETER NodeVersion
-    Версия Node для win-x64 zip с nodejs.org (например 22.14.0).
+    Версия Node для win-x64 zip с nodejs.org (например 22.24.0). yt-dlp для YouTube требует Node 22+.
 
 .EXAMPLE
     .\build-release.ps1
@@ -31,7 +31,7 @@ param(
     [string] $Configuration = "Release",
     [string] $Runtime = "win-x64",
     [switch] $SkipTools,
-    [string] $NodeVersion = "20.18.3",
+    [string] $NodeVersion = "22.24.0",
     [string] $YtdlpUrl = "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe",
     [string] $FfmpegZipUrl = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip"
 )
@@ -138,7 +138,7 @@ Version: $AppVersion
 Runtime: $Runtime (self-contained .NET)
 
 Запуск: Yurudo.exe из этой папки.
-Внешние утилиты лежат в подпапке tools\ (yt-dlp.exe, ffmpeg.exe, node.exe) — приложение подхватывает их автоматически, если не заданы в PATH.
+Внешние утилиты лежат в подпапке tools\ (yt-dlp.exe, ffmpeg.exe, node.exe). При запуске Yurudo сама проверяет и при необходимости докачивает или обновляет их. PowerShell не нужен.
 
 Лицензии сторонних бинарников: см. официальные сайты yt-dlp, FFmpeg, Node.js.
 "@

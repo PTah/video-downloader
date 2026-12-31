@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using VideoDownloader.App.Services.Tools;
 
 namespace VideoDownloader.App.Services.Mux;
 
@@ -10,6 +11,12 @@ public static class FfmpegTool
 {
     public static string? TryResolveFfmpegPath()
     {
+        var bundled = ExternalTools.FindFfmpeg();
+        if (!string.IsNullOrWhiteSpace(bundled))
+        {
+            return bundled;
+        }
+
         var fileName = OperatingSystem.IsWindows() ? "ffmpeg.exe" : "ffmpeg";
 
         var pathVar = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
