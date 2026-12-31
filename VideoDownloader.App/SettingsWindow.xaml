@@ -298,7 +298,7 @@
                    Margin="0,0,0,14"
                    Foreground="#FF666666"
                    TextWrapping="Wrap"
-                   Text="Native YouTube needs ffmpeg on PATH or in .\\tools\\ffmpeg.exe." />
+                   Text="ffmpeg muxes mp4. Yurudo stores it in tools or in %LocalAppData%\Yurudo\tools." />
 
         <StackPanel Grid.Row="11"
                     Orientation="Horizontal"

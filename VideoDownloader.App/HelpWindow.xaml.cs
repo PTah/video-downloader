@@ -19,6 +19,11 @@ public partial class HelpWindow : Window
     {
         var doc = new FlowDocument();
 
+        doc.Blocks.Add(H(ru ? "Как пользоваться" : "How to use"));
+        doc.Blocks.Add(P(ru
+            ? "Запустите Yurudo.exe, вставьте ссылку и нажмите скачать. Расширение Chrome для окна программы не нужно. Открытые ролики качаются без входа в YouTube."
+            : "Start Yurudo.exe, paste a link, and click download. The Chrome extension is not required for this window. Public videos download without a YouTube login."));
+
         var h0 = H(ru
             ? "YouTube: yt-dlp"
             : "YouTube: yt-dlp");
@@ -48,16 +53,16 @@ public partial class HelpWindow : Window
             ? "Файл настроек и журнал не лежат рядом с .exe. Папка: %LocalAppData%\\Yurudo\\ (settings.json, archive.txt и др.). Журнал dl_app.log пишется рядом с Yurudo.exe. Через меню «Настройки» → «Открыть папку данных приложения…» можно открыть каталог в Проводнике."
             : "Settings and logs are not next to the .exe. Folder: %LocalAppData%\\Yurudo\\ (settings.json, archive.txt, etc.). dl_app.log is written next to Yurudo.exe. Use Settings → Open app data folder… to open it in Explorer."));
 
-        doc.Blocks.Add(H(ru ? "Cookies для YouTube (по желанию)" : "YouTube cookies (optional)"));
+        doc.Blocks.Add(H(ru ? "Cookies для YouTube" : "YouTube cookies"));
         doc.Blocks.Add(P(ru
-            ? "Обычные открытые ролики Юрудо качает без входа в YouTube и не отдаёт cookies в yt-dlp. Сохранённый вход используется только если ролик без аккаунта не открывается: возраст, закрытый доступ, «только для участников». Проще всего: «Вход в YouTube…» — встроенный браузер (WebView2), войти при необходимости и сохранить файл Netscape."
-            : "Public videos are downloaded without a YouTube login, and cookies are not sent to yt-dlp by default. A saved login is used only when a video cannot be opened anonymously (age, private, members-only). Easiest: «Sign in (browser)…» — built-in WebView2, sign in if needed, save a Netscape cookie file."));
+            ? "Расширение Chrome для окна Юрудо не нужно. Обычные открытые ролики программа качает без входа и не отдаёт cookies в yt-dlp. Если ролик без аккаунта не открывается (возраст, закрытый доступ, «только для участников»), Юрудо сама берёт cookies: сначала из Chrome или Edge, если вы там уже вошли в YouTube; иначе открывает встроенное окно входа и сохраняет cookies."
+            : "The Chrome extension is not required for the Yurudo window. Public videos are downloaded without a login, and cookies are not sent to yt-dlp. If a video cannot be opened anonymously (age, private, members-only), Yurudo takes cookies itself: first from Chrome or Edge if you are already signed in there, otherwise it opens a built-in sign-in window and saves the cookies."));
         doc.Blocks.Add(P(ru
-            ? "Либо укажите готовый cookies.txt (Netscape) вручную — «Обзор…». Для WebView2 на ПК нужен Microsoft Edge WebView2 Runtime (Evergreen), обычно уже установлен вместе с Edge."
-            : "Or point to an existing Netscape cookies.txt via «Browse…». WebView2 requires the Microsoft Edge WebView2 Runtime (Evergreen), commonly installed with Edge."));
+            ? "Можно заранее нажать «Вход в YouTube…» или указать готовый cookies.txt (Netscape) через «Обзор…». Для встроенного браузера нужен Microsoft Edge WebView2 Runtime (Evergreen), обычно уже установлен вместе с Edge. Для проверки «вы не бот» вход не используется."
+            : "You can also use «Sign in (browser)…» in advance, or point to an existing Netscape cookies.txt via «Browse…». The built-in browser needs the Microsoft Edge WebView2 Runtime (Evergreen), commonly installed with Edge. Bot-check pages do not use the login."));
         doc.Blocks.Add(P(ru
-            ? "Дополнительно (Windows): можно включить объединение с cookies локального профиля Chrome или Edge (профиль Default). Галочка по умолчанию выключена. Перед чтением базы закройте браузер, если файл Cookies занят."
-            : "Optional (Windows): merge cookies from the local Chrome or Edge profile (Default only). The checkbox is off by default. Close the browser if the Cookies database is locked before reading."));
+            ? "Если Chrome или Edge открыты, база cookies иногда занята. Тогда Юрудо откроет окно входа. В настройках можно дополнительно включить объединение с профилем Chrome или Edge."
+            : "If Chrome or Edge is open, the cookie database can be locked. Yurudo then opens the sign-in window. Settings can also merge cookies from the Chrome or Edge profile."));
         doc.Blocks.Add(P(ru
             ? "Кнопка «Проверить файл cookies» запускает разбор Netscape, пробу GET www.youtube.com и короткую нативную проверку Innertube (как перед скачиванием)."
             : "«Test cookies file» parses the Netscape file, probes GET https://www.youtube.com/, and runs a short native Innertube check (similar to a real download)."));

@@ -71,24 +71,31 @@ public sealed class DownloadCoordinator : IVideoDownloadCoordinator
             metadata = await ExtractYouTubeMetadataAsync(url, request, onLog, cancellationToken, useAccount: false)
                 .ConfigureAwait(false);
         }
-        catch (Exception ex) when (
-            ex is not OperationCanceledException &&
-            YouTubeAccountAccess.LooksLikeAccountRequired(ex.Message) &&
-            HasSavedYouTubeAccount(request))
+        catch (Exception ex) when (ex is not OperationCanceledException && ExceptionNeedsAccount(ex))
         {
-            onLog?.Invoke(request.RussianLanguage
-                ? "Ролик без аккаунта не открывается. Повторяю разбор с сохранённым входом YouTube."
-                : "This video needs a signed-in account. Retrying metadata with the saved YouTube login.");
-            try
-            {
-                metadata = await ExtractYouTubeMetadataAsync(url, request, onLog, cancellationToken, useAccount: true)
-                    .ConfigureAwait(false);
-            }
-            catch (Exception retryEx) when (retryEx is not OperationCanceledException)
+            request = AttachAccountCookiesIfNeeded(request, onLog);
+            if (HasSavedYouTubeAccount(request))
             {
                 onLog?.Invoke(request.RussianLanguage
-                    ? $"Нативный разбор YouTube не удался, качаю через yt-dlp: {retryEx.Message}"
-                    : $"Native YouTube metadata failed; downloading with yt-dlp: {retryEx.Message}");
+                    ? "Ролик без аккаунта не открывается. Повторяю разбор со входом YouTube."
+                    : "This video needs a signed-in account. Retrying metadata with the YouTube login.");
+                try
+                {
+                    metadata = await ExtractYouTubeMetadataAsync(url, request, onLog, cancellationToken, useAccount: true)
+                        .ConfigureAwait(false);
+                }
+                catch (Exception retryEx) when (retryEx is not OperationCanceledException)
+                {
+                    onLog?.Invoke(request.RussianLanguage
+                        ? $"Нативный разбор YouTube не удался, качаю через yt-dlp: {retryEx.Message}"
+                        : $"Native YouTube metadata failed; downloading with yt-dlp: {retryEx.Message}");
+                }
+            }
+            else
+            {
+                onLog?.Invoke(request.RussianLanguage
+                    ? "Ролик без аккаунта не открывается. Качаю через yt-dlp, затем возьму вход, если понадобится."
+                    : "This video needs a signed-in account. Trying yt-dlp, then taking a login if needed.");
             }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -108,17 +115,54 @@ public sealed class DownloadCoordinator : IVideoDownloadCoordinator
         }
 
         onLog?.Invoke("Downloading media...");
+        Exception? lastYtError = null;
         if (toolsReady)
         {
             try
             {
-                var result = await _ytDlpEngine.DownloadAsync(request, onLog, cancellationToken).ConfigureAwait(false);
-                var videoId = metadata?.VideoId ?? TryGetYouTubeId(url) ?? result.OutputPath;
-                await _archiveStore.MarkAsDownloadedAsync(videoId, result.OutputPath, cancellationToken).ConfigureAwait(false);
-                return result;
+                return await DownloadYouTubeWithYtDlpAsync(request, url, metadata, onLog, cancellationToken)
+                    .ConfigureAwait(false);
+            }
+            catch (Exception ytEx) when (ytEx is not OperationCanceledException && ExceptionNeedsAccount(ytEx))
+            {
+                lastYtError = ytEx;
+                request = AttachAccountCookiesIfNeeded(request, onLog);
+                if (HasSavedYouTubeAccount(request))
+                {
+                    try
+                    {
+                        return await DownloadYouTubeWithYtDlpAsync(request, url, metadata, onLog, cancellationToken)
+                            .ConfigureAwait(false);
+                    }
+                    catch (Exception retryEx) when (retryEx is not OperationCanceledException)
+                    {
+                        lastYtError = retryEx;
+                    }
+                }
+
+                if (metadata is null && !HasSavedYouTubeAccount(request))
+                {
+                    throw AccountRequired(request, lastYtError);
+                }
+
+                if (metadata is not null)
+                {
+                    onLog?.Invoke(request.RussianLanguage
+                        ? $"yt-dlp не смог скачать, пробую встроенный движок: {lastYtError.Message}"
+                        : $"yt-dlp failed; trying the built-in engine: {lastYtError.Message}");
+                }
+                else if (lastYtError is not null && ExceptionNeedsAccount(lastYtError))
+                {
+                    throw AccountRequired(request, lastYtError);
+                }
+                else if (lastYtError is not null)
+                {
+                    throw lastYtError;
+                }
             }
             catch (Exception ytEx) when (ytEx is not OperationCanceledException && metadata is not null)
             {
+                lastYtError = ytEx;
                 onLog?.Invoke(request.RussianLanguage
                     ? $"yt-dlp не смог скачать, пробую встроенный движок: {ytEx.Message}"
                     : $"yt-dlp failed; trying the built-in engine: {ytEx.Message}");
@@ -127,6 +171,16 @@ public sealed class DownloadCoordinator : IVideoDownloadCoordinator
 
         if (metadata is null)
         {
+            if (lastYtError is not null && ExceptionNeedsAccount(lastYtError))
+            {
+                throw AccountRequired(request, lastYtError);
+            }
+
+            if (lastYtError is not null)
+            {
+                throw lastYtError;
+            }
+
             throw new InvalidOperationException(request.RussianLanguage
                 ? "Не удалось скачать ролик: нет yt-dlp и не удалось разобрать страницу YouTube."
                 : "Could not download the video: yt-dlp is unavailable and YouTube metadata could not be resolved.");
@@ -141,21 +195,44 @@ public sealed class DownloadCoordinator : IVideoDownloadCoordinator
                 .ConfigureAwait(false);
             return native;
         }
-        catch (Exception nativeEx) when (
-            nativeEx is not OperationCanceledException &&
-            YouTubeAccountAccess.LooksLikeAccountRequired(nativeEx.Message) &&
-            HasSavedYouTubeAccount(request))
+        catch (Exception nativeEx) when (nativeEx is not OperationCanceledException && ExceptionNeedsAccount(nativeEx))
         {
+            request = AttachAccountCookiesIfNeeded(request, onLog);
+            if (!HasSavedYouTubeAccount(request))
+            {
+                throw AccountRequired(request, nativeEx);
+            }
+
             onLog?.Invoke(request.RussianLanguage
-                ? "Встроенный движок без аккаунта не справился. Повторяю с сохранённым входом YouTube."
-                : "The built-in engine needs a signed-in account. Retrying with the saved YouTube login.");
+                ? "Встроенный движок без аккаунта не справился. Повторяю со входом YouTube."
+                : "The built-in engine needs a signed-in account. Retrying with the YouTube login.");
             ApplySavedYouTubeAccount(request);
-            var native = await _streamDownloadEngine.DownloadAsync(request, metadata, cancellationToken)
-                .ConfigureAwait(false);
-            await _archiveStore.MarkAsDownloadedAsync(metadata.VideoId, native.OutputPath, cancellationToken)
-                .ConfigureAwait(false);
-            return native;
+            try
+            {
+                var native = await _streamDownloadEngine.DownloadAsync(request, metadata, cancellationToken)
+                    .ConfigureAwait(false);
+                await _archiveStore.MarkAsDownloadedAsync(metadata.VideoId, native.OutputPath, cancellationToken)
+                    .ConfigureAwait(false);
+                return native;
+            }
+            catch (Exception retryEx) when (retryEx is not OperationCanceledException && ExceptionNeedsAccount(retryEx))
+            {
+                throw AccountRequired(request, retryEx);
+            }
         }
+    }
+
+    private async Task<DownloadResult> DownloadYouTubeWithYtDlpAsync(
+        DownloadRequest request,
+        Uri url,
+        VideoMetadata? metadata,
+        Action<string>? onLog,
+        CancellationToken cancellationToken)
+    {
+        var result = await _ytDlpEngine.DownloadAsync(request, onLog, cancellationToken).ConfigureAwait(false);
+        var videoId = metadata?.VideoId ?? TryGetYouTubeId(url) ?? result.OutputPath;
+        await _archiveStore.MarkAsDownloadedAsync(videoId, result.OutputPath, cancellationToken).ConfigureAwait(false);
+        return result;
     }
 
     private async Task<VideoMetadata> ExtractYouTubeMetadataAsync(
@@ -188,9 +265,56 @@ public sealed class DownloadCoordinator : IVideoDownloadCoordinator
         return metadata;
     }
 
+    private static readonly object CookieAcquireSync = new();
+
     private static bool HasSavedYouTubeAccount(DownloadRequest request) =>
+        NetscapeCookieFile.FileHasLoginCookies(request.YouTubeCookiesFilePath) ||
         YouTubeAccountAccess.HasCookiesFile(request.YouTubeCookiesFilePath) ||
         request.BrowserProfileCookieImportEnabled;
+
+    private static bool ExceptionNeedsAccount(Exception ex) =>
+        YouTubeAccountAccess.LooksLikeAccountRequired(ex.Message) ||
+        (ex.InnerException is not null && YouTubeAccountAccess.LooksLikeAccountRequired(ex.InnerException.Message));
+
+    private static DownloadRequest AttachAccountCookiesIfNeeded(DownloadRequest request, Action<string>? onLog)
+    {
+        if (NetscapeCookieFile.FileHasLoginCookies(request.YouTubeCookiesFilePath))
+        {
+            return request;
+        }
+
+        lock (CookieAcquireSync)
+        {
+            if (NetscapeCookieFile.FileHasLoginCookies(request.YouTubeCookiesFilePath))
+            {
+                return request;
+            }
+
+            if (NetscapeCookieFile.FileHasLoginCookies(YouTubeCookieAcquisition.DefaultCookiePath))
+            {
+                YouTubeCookieAcquisition.PersistCookiePath(YouTubeCookieAcquisition.DefaultCookiePath);
+                return request with { YouTubeCookiesFilePath = YouTubeCookieAcquisition.DefaultCookiePath };
+            }
+
+            var exported = YouTubeCookieAcquisition.TryExportBrowserLoginCookies(onLog, request.RussianLanguage);
+            if (!string.IsNullOrWhiteSpace(exported))
+            {
+                return request with { YouTubeCookiesFilePath = exported };
+            }
+
+            return request;
+        }
+    }
+
+    private static YouTubeAccountRequiredException AccountRequired(DownloadRequest request, Exception? inner)
+    {
+        var message = request.RussianLanguage
+            ? "Для этого ролика нужен вход в YouTube. Расширение Chrome не требуется: Юрудо возьмёт cookies из браузера или откроет окно входа."
+            : "This video needs a YouTube login. The Chrome extension is not required: Yurudo will take cookies from the browser or open a sign-in window.";
+        return inner is null
+            ? new YouTubeAccountRequiredException(message)
+            : new YouTubeAccountRequiredException(message, inner);
+    }
 
     private static void ApplyAnonymousYouTubeSession() =>
         YouTubeSharedHttp.ApplyCookies(new UserSettings

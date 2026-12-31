@@ -9,9 +9,9 @@
     <AssemblyName>Yurudo</AssemblyName>
     <RootNamespace>VideoDownloader.App</RootNamespace>
     <!-- Single source of truth: bump <Version> only; file / About / properties follow. -->
-    <Version>0.7.14</Version>
-    <AssemblyVersion>0.7.14.0</AssemblyVersion>
-    <FileVersion>0.7.14.0</FileVersion>
+    <Version>0.7.15</Version>
+    <AssemblyVersion>0.7.15.0</AssemblyVersion>
+    <FileVersion>0.7.15.0</FileVersion>
     <InformationalVersion>$(Version)</InformationalVersion>
     <AssemblyTitle>Yurudo</AssemblyTitle>
     <Product>Yurudo</Product>

@@ -43,15 +43,17 @@ Move YouTube downloads to a fully native pipeline in the app, while keeping curr
 - [x] Netscape `cookies.txt` as first-class input.
 - [x] Cookie container applied to shared `HttpClient` for YouTube domains.
 - [x] Optional browser-profile import without wrappers (Chrome/Edge Default profile, Windows; toggle in Settings, **off** by default).
+- [x] When a video needs a signed-in account, Yurudo auto-exports Chrome then Edge cookies to `%LocalAppData%\Yurudo`; if that fails, it opens WebView2 sign-in and saves cookies automatically.
 - [x] Cookie test flow in Settings (Netscape + HTTP probe + native Innertube probe).
-- [x] Public videos with empty cookie path.
+- [x] Public videos download anonymously; cookies are used only when a video cannot be opened without a login.
+- [x] Desktop `Yurudo.exe` does not require the Chrome extension. The optional extension can use the current browser YouTube session (`credentials: include`).
 
 ## Phase 4 - Heavy YouTube Cases
 
 - [x] Partial: tunable **HTTP proxy** (UI + `HTTPS_PROXY`/`HTTP_PROXY` when enabled).
 - [x] Partial: **geo bypass** via Innertube `gl` permutations (not a guarantee for every restriction).
-- [x] Partial: age-gated / login-required — **`YouTubePlaybackHints`** appends actionable cookie/VPN tips for common `playabilityStatus` / Innertube messages in exceptions.
-- [x] Partial: bot/challenge-style — no solver; **hints** + cookies + proxy + retries; stream **URL refresh** (one Innertube re-fetch) on transient transport failure (progressive + DASH).
+- [x] Partial: age-gated / login-required — cookies/account retry only for these videos; **`YouTubePlaybackHints`** appends actionable tips for common `playabilityStatus` / Innertube messages.
+- [x] Partial: bot/challenge-style — no solver; **do not send account cookies**; proxy + retries + stream **URL refresh** (one Innertube re-fetch) on transient transport failure (progressive + DASH).
 - [x] User-visible errors for unavailable/removed/private where API exposes status.
 
 ## Phase 5 - Migration Flip and Cleanup

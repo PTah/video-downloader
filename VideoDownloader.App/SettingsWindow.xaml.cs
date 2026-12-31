@@ -663,8 +663,8 @@ public partial class SettingsWindow : Window
             ? "\u0424\u0430\u0439\u043b cookies YouTube (\u043d\u0435\u043e\u0431\u044f\u0437\u0430\u0442\u0435\u043b\u044c\u043d\u043e, \u0444\u043e\u0440\u043c\u0430\u0442 Netscape)"
             : "YouTube cookies file (optional, Netscape format)";
         CookiesOptionalHintText.Text = ru
-            ? "Кнопка «Вход в YouTube…» сохраняет cookies. Для обычных открытых роликов вход не используется. Cookies подключаются только если ролик без аккаунта не открывается."
-            : "«Sign in (browser)…» saves cookies. Public videos are downloaded without a login. Cookies are used only when a video cannot be opened anonymously.";
+            ? "Расширение Chrome не требуется. Для обычных открытых роликов вход не используется. Если ролик без аккаунта не открывается, Юрудо сама возьмёт cookies из Chrome/Edge или откроет окно входа."
+            : "The Chrome extension is not required. Public videos are downloaded without a login. If a video needs an account, Yurudo takes cookies from Chrome/Edge or opens a sign-in window.";
         TempFolderLabel.Text = ru
             ? "\u0412\u0440\u0435\u043c\u0435\u043d\u043d\u0430\u044f \u043f\u0430\u043f\u043a\u0430 (\u043d\u0435\u043e\u0431\u044f\u0437\u0430\u0442\u0435\u043b\u044c\u043d\u043e)"
             : "Temporary work folder (optional)";
@@ -680,8 +680,8 @@ public partial class SettingsWindow : Window
             ? "YouTube скачивается через yt-dlp. Программа сама ставит и обновляет yt-dlp, ffmpeg и Node.js."
             : "YouTube is downloaded with yt-dlp. The app installs and updates yt-dlp, ffmpeg, and Node.js.";
         PortableToolsHintText.Text = ru
-            ? "\u041d\u0430\u0442\u0438\u0432\u043d\u044b\u0439 YouTube: \u0434\u043e\u0441\u0442\u0430\u0442\u043e\u0447\u043d\u043e ffmpeg \u0432 PATH \u0438\u043b\u0438 .\\tools\\ffmpeg.exe."
-            : "Native YouTube needs ffmpeg on PATH or .\\tools\\ffmpeg.exe.";
+            ? "ffmpeg нужен для склейки mp4. Юрудо кладёт его в tools или в %LocalAppData%\\Yurudo\\tools."
+            : "ffmpeg muxes mp4. Yurudo stores it in tools or in %LocalAppData%\\Yurudo\\tools.";
         YouTubeHttpGroupBox.Header = ru ? "YouTube (\u043d\u0430\u0442\u0438\u0432): HTTP" : "YouTube (native) HTTP";
         YtConnectTimeoutLabel.Text = ru
             ? "\u0422\u0430\u0439\u043c\u0430\u0443\u0442 \u043f\u043e\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u0438\u044f (TCP+TLS, \u0441\u0435\u043a)"
@@ -711,8 +711,8 @@ public partial class SettingsWindow : Window
             ? "\u0422\u0430\u0439\u043c\u0430\u0443\u0442\u044b/\u043f\u0440\u043e\u043a\u0441\u0438/\u0433\u0435\u043e \u2014 \u0434\u043e\u043f\u043e\u043b\u043d\u0438\u0442\u0435\u043b\u044c\u043d\u044b\u0435 \u0441\u043f\u043e\u0441\u043e\u0431\u044b \u043e\u0431\u0445\u043e\u0434\u0430 \u043f\u0440\u0438 \u0431\u043b\u043e\u043a\u0438\u0440\u043e\u0432\u043a\u0430\u0445 (\u0443 .NET \u0434\u0440\u0443\u0433\u043e\u0439 TLS, \u0447\u0435\u043c \u0443 yt-dlp). SOCKS \u0432 \u043f\u043e\u043b\u0435 \u043f\u0440\u043e\u043a\u0441\u0438 \u043d\u0435 \u043f\u043e\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442\u0441\u044f."
             : "Timeouts, proxy, and geo regions help when networks block YouTube (.NET uses a different TLS stack than yt-dlp). SOCKS is not supported in the proxy field-use an HTTP proxy port.";
         BrowserProfileImportText.Text = ru
-            ? "\u0422\u0430\u043a\u0436\u0435 \u043f\u043e\u0434\u0442\u044f\u043d\u0443\u0442\u044c cookies \u0438\u0437 \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u043e\u0433\u043e \u043f\u0440\u043e\u0444\u0438\u043b\u044f Chrome \u0438\u043b\u0438 Edge (\u0442\u043e\u043b\u044c\u043a\u043e Default; Windows). \u0417\u0430\u043a\u0440\u043e\u0439\u0442\u0435 \u0431\u0440\u0430\u0443\u0437\u0435\u0440, \u0435\u0441\u043b\u0438 \u0444\u0430\u0439\u043b \u0437\u0430\u0431\u043b\u043e\u043a\u0438\u0440\u043e\u0432\u0430\u043d."
-            : "Also merge cookies from the local Chrome or Edge profile (Default only; Windows). Close the browser if the cookie database is locked.";
+            ? "Дополнительно всегда подмешивать cookies профиля Chrome или Edge (только Default; Windows). Для роликов, которым нужен вход, Юрудо и так пытается взять cookies сама. Закройте браузер, если файл Cookies занят."
+            : "Also always merge cookies from the local Chrome or Edge profile (Default only; Windows). For videos that need a login, Yurudo already tries to take cookies itself. Close the browser if the cookie database is locked.";
         BrowserProfileSourceLabel.Text = ru ? "\u0411\u0440\u0430\u0443\u0437\u0435\u0440:" : "Browser:";
         OkButton.Content = "OK";
         CancelButton.Content = ru ? "\u041e\u0442\u043c\u0435\u043d\u0430" : "Cancel";

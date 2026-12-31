@@ -77,7 +77,7 @@ function updateCookieStats() {
   const stats = analyzeNetscapeCookies(netscapeCookiesInput.value);
   cookieStatsEl.textContent = stats.accepted
     ? `Netscape: ${stats.accepted} cookie(s) (${stats.names.join(", ")})`
-    : "Netscape: пусто — cookies браузера.";
+    : "Netscape: пусто — cookies текущего браузера.";
 }
 
 async function init() {

@@ -716,11 +716,59 @@ public partial class MainWindow : Window
                 $"Average speed: {FormatAverageSpeed(result.FileSizeBytes, sw.Elapsed)}",
                 $"Средняя скорость: {FormatAverageSpeed(result.FileSizeBytes, sw.Elapsed)}"));
         }
+        catch (YouTubeAccountRequiredException ex)
+        {
+            StatusTextBlock.Text = T("YouTube sign-in needed.", "Нужен вход в YouTube.");
+            DownloadProgressBar.IsIndeterminate = false;
+            AppendLog(ex.Message);
+            if (!TryPromptYouTubeSignIn())
+            {
+                StatusTextBlock.Text = T("Failed.", "Ошибка.");
+                return;
+            }
+
+            RefreshYouTubeCookiePath();
+            var retryRequest = requestWithProgress with { YouTubeCookiesFilePath = _youTubeCookiesFilePath };
+            try
+            {
+                var result = await Task.Run(
+                    () => _downloadCoordinator.RunAsync(
+                        retryRequest,
+                        msg => Dispatcher.BeginInvoke(new Action(() =>
+                        {
+                            UpdateStatusFromEvent(msg);
+                            if (ShouldLogMessage(msg))
+                            {
+                                AppendLog(msg);
+                            }
+                        }), DispatcherPriority.Normal),
+                        token),
+                    token).ConfigureAwait(true);
+
+                StatusTextBlock.Text = result.WasAlreadyDownloaded
+                    ? T("Already downloaded.", "Уже скачано.")
+                    : T("Completed.", "Готово.");
+                DownloadProgressBar.IsIndeterminate = false;
+                DownloadProgressBar.Value = 1;
+                AppendLog(T(
+                    $"Saved: URL {request.Url} -> {result.OutputPath}",
+                    $"Сохранено: ссылка {request.Url} -> {result.OutputPath}"));
+            }
+            catch (Exception retryEx) when (retryEx is not OperationCanceledException)
+            {
+                StatusTextBlock.Text = T("Failed.", "Ошибка.");
+                AppendLog($"Error: {ExceptionFormatting.FormatChain(retryEx)}");
+            }
+        }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             StatusTextBlock.Text = T("Failed.", "Ошибка.");
             DownloadProgressBar.IsIndeterminate = false;
             AppendLog($"Error: {ExceptionFormatting.FormatChain(ex)}");
+        }
+        finally
+        {
+            RefreshYouTubeCookiePath();
         }
     }
 
@@ -729,6 +777,7 @@ public partial class MainWindow : Window
         var total = requests.Count;
         var completed = 0;
         var failed = new ConcurrentBag<string>();
+        var accountRequired = new ConcurrentBag<DownloadRequest>();
         using var semaphore = new SemaphoreSlim(Math.Min(MaxParallelDownloads, total));
         var itemProgress = new double[total];
 
@@ -798,6 +847,20 @@ public partial class MainWindow : Window
                         $"[{itemIndex}/{total}] Средняя скорость: {FormatAverageSpeed(result.FileSizeBytes, sw.Elapsed)}"));
                 });
             }
+            catch (YouTubeAccountRequiredException ex)
+            {
+                Interlocked.Increment(ref completed);
+                accountRequired.Add(request);
+                failed.Add($"[{idx + 1}/{total}] {request.Url}: {ex.Message}");
+                Dispatcher.Invoke(() =>
+                {
+                    if (idx >= 0 && idx < _batchProgressItems.Count)
+                    {
+                        _batchProgressItems[idx].Fraction = 1d;
+                    }
+                    AppendLog($"[{idx + 1}/{total}] {ex.Message}");
+                });
+            }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 Interlocked.Increment(ref completed);
@@ -819,17 +882,44 @@ public partial class MainWindow : Window
 
         await Task.WhenAll(tasks).ConfigureAwait(true);
 
-        var failedCount = failed.Count;
+        var retriedOk = new HashSet<string>(StringComparer.Ordinal);
+        if (!accountRequired.IsEmpty && TryPromptYouTubeSignIn())
+        {
+            RefreshYouTubeCookiePath();
+            foreach (var pending in accountRequired)
+            {
+                try
+                {
+                    var retryRequest = pending with { YouTubeCookiesFilePath = _youTubeCookiesFilePath };
+                    var result = await Task.Run(
+                        () => _downloadCoordinator.RunAsync(retryRequest, AppendLog, token),
+                        token).ConfigureAwait(true);
+                    retriedOk.Add(pending.Url);
+                    AppendLog(T(
+                        $"Saved: URL {pending.Url} -> {result.OutputPath}",
+                        $"Сохранено: ссылка {pending.Url} -> {result.OutputPath}"));
+                }
+                catch (Exception retryEx) when (retryEx is not OperationCanceledException)
+                {
+                    AppendLog($"Error: {pending.Url}: {ExceptionFormatting.FormatChain(retryEx)}");
+                }
+            }
+        }
+
+        RefreshYouTubeCookiePath();
+
+        var leftoverFailed = failed.Where(line => retriedOk.All(url => !line.Contains(url, StringComparison.Ordinal))).ToList();
+        var failedCount = leftoverFailed.Count;
         var succeededCount = total - failedCount;
         AppendLog(T(
             $"Batch finished: downloaded {succeededCount}, failed {failedCount}. We are done.",
             $"Пакет завершен: докачано {succeededCount}, не докачано {failedCount}. Мы закончили."));
 
-        if (!failed.IsEmpty)
+        if (leftoverFailed.Count > 0)
         {
             StatusTextBlock.Text = T("Completed with errors.", "Завершено с ошибками.");
             AppendLog(T("Some URLs failed:", "Часть ссылок завершилась с ошибкой:"));
-            foreach (var line in failed)
+            foreach (var line in leftoverFailed)
             {
                 AppendLog(line);
             }
@@ -845,6 +935,7 @@ public partial class MainWindow : Window
         var total = requests.Count;
         var completed = 0;
         var failed = new ConcurrentBag<string>();
+        var accountRequired = new ConcurrentBag<DownloadRequest>();
         using var semaphore = new SemaphoreSlim(Math.Min(MaxParallelDownloads, total));
 
         var tasks = requests.Select((request, idx) => Task.Run(async () =>
@@ -896,6 +987,17 @@ public partial class MainWindow : Window
                         $"[{itemIndex}/{total}] Средняя скорость: {FormatAverageSpeed(result.FileSizeBytes, sw.Elapsed)}"));
                 });
             }
+            catch (YouTubeAccountRequiredException ex)
+            {
+                Interlocked.Increment(ref completed);
+                accountRequired.Add(request);
+                failed.Add($"[{idx + 1}/{total}] {request.Url}: {ex.Message}");
+                Dispatcher.Invoke(() =>
+                {
+                    DownloadProgressBar.Value = Math.Clamp((double)Volatile.Read(ref completed) / total, 0d, 1d);
+                    AppendLog($"[{idx + 1}/{total}] {ex.Message}");
+                });
+            }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 Interlocked.Increment(ref completed);
@@ -914,17 +1016,44 @@ public partial class MainWindow : Window
 
         await Task.WhenAll(tasks).ConfigureAwait(true);
 
-        var failedCount = failed.Count;
+        var retriedOk = new HashSet<string>(StringComparer.Ordinal);
+        if (!accountRequired.IsEmpty && TryPromptYouTubeSignIn())
+        {
+            RefreshYouTubeCookiePath();
+            foreach (var pending in accountRequired)
+            {
+                try
+                {
+                    var retryRequest = pending with { YouTubeCookiesFilePath = _youTubeCookiesFilePath };
+                    var result = await Task.Run(
+                        () => _downloadCoordinator.RunAsync(retryRequest, AppendLog, token),
+                        token).ConfigureAwait(true);
+                    retriedOk.Add(pending.Url);
+                    AppendLog(T(
+                        $"Saved: URL {pending.Url} -> {result.OutputPath}",
+                        $"Сохранено: ссылка {pending.Url} -> {result.OutputPath}"));
+                }
+                catch (Exception retryEx) when (retryEx is not OperationCanceledException)
+                {
+                    AppendLog($"Error: {pending.Url}: {ExceptionFormatting.FormatChain(retryEx)}");
+                }
+            }
+        }
+
+        RefreshYouTubeCookiePath();
+
+        var leftoverFailed = failed.Where(line => retriedOk.All(url => !line.Contains(url, StringComparison.Ordinal))).ToList();
+        var failedCount = leftoverFailed.Count;
         var succeededCount = total - failedCount;
         AppendLog(T(
             $"Batch finished: downloaded {succeededCount}, failed {failedCount}. We are done.",
             $"Пакет завершен: докачано {succeededCount}, не докачано {failedCount}. Мы закончили."));
 
-        if (!failed.IsEmpty)
+        if (leftoverFailed.Count > 0)
         {
             StatusTextBlock.Text = T("Completed with errors.", "Завершено с ошибками.");
             AppendLog(T("Some URLs failed:", "Часть ссылок завершилась с ошибкой:"));
-            foreach (var line in failed)
+            foreach (var line in leftoverFailed)
             {
                 AppendLog(line);
             }
@@ -1479,6 +1608,31 @@ public partial class MainWindow : Window
             BrowserProfileCookieImportEnabled = _browserProfileCookieImportEnabled,
             BrowserProfileCookieSource = _browserProfileCookieSource
         };
+
+    private void RefreshYouTubeCookiePath()
+    {
+        try
+        {
+            var settings = UserSettingsStore.Load();
+            if (!string.IsNullOrWhiteSpace(settings.YouTubeCookiesFilePath))
+            {
+                _youTubeCookiesFilePath = settings.YouTubeCookiesFilePath;
+            }
+        }
+        catch
+        {
+            // Keep the in-memory path for this session.
+        }
+    }
+
+    private bool TryPromptYouTubeSignIn()
+    {
+        var dlg = new YouTubeCookieWebViewWindow(_uiRussian, autoSaveToAppData: true)
+        {
+            Owner = this
+        };
+        return dlg.ShowDialog() == true && !string.IsNullOrWhiteSpace(dlg.ExportedCookiePath);
+    }
 
     private DownloadRequest CreateRequest(string url, string folder, string? fileName, DownloadQuality quality) =>
         new(

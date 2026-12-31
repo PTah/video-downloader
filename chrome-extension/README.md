@@ -4,6 +4,10 @@
 
 Расширение скачивает видео с **YouTube** и **RuTube** прямо из браузера. Командная строка для обычной установки не нужна.
 
+Это **отдельный** способ скачивания. Для оконной программы `Yurudo.exe` расширение **не нужно**.
+
+Расширение может брать cookies текущей сессии браузера (`credentials: include`). Если вы вошли в YouTube в этом же Chrome или Яндекс Браузере, расширение может передать этот вход. Отдельный файл cookies указывать не нужно.
+
 Скачать архив: [релиз chrome-extension-v0.4.5](https://github.com/PTah/video-downloader/releases/tag/chrome-extension-v0.4.5) → файл `yurudo-chrome-v0.4.5.zip`.
 
 ## Установка без командной строки
@@ -31,7 +35,7 @@
 
 Плейлист: вставьте ссылку, где есть `list=` (YouTube) или `/plst/` (RuTube), нажмите **Разобрать плейлист**, затем скачивание.
 
-Часть роликов (возраст, «только для вошедших») скачается, если вы уже вошли в YouTube в этом же браузере.
+Часть роликов (возраст, «только для вошедших») скачается, если вы уже вошли в YouTube в этом же браузере. Тогда расширение использует cookies этого входа.
 
 ### Как обновить расширение
 
@@ -63,7 +67,7 @@ Chrome не умеет сам обновлять расширение, уста�
 | **RuTube** | API → HLS; File System Access / offscreen+IDB / память |
 | **RuTube плейлисты** | `/plst/ID`, `pl_id`+`pl_type` в URL видео |
 | **Общее** | Архив video ID, force redownload, подпапка `Yurudo/`, custom filename |
-| **Сеть** | HTTP(S) proxy (`chrome.proxy`), Netscape cookies, экспорт cookies браузера |
+| **Сеть** | HTTP(S) proxy (`chrome.proxy`); cookies текущей сессии браузера; при необходимости Netscape cookies и экспорт cookies браузера |
 | **UI** | Popup, content-кнопка «Yurudo ↓», options, прогресс % |
 | **Jobs** | Фоновые задачи, badge, уведомления, cancel |
 | **Обновления** | Проверка `version.json` на GitHub (уведомление, не автоустановка) |
@@ -105,14 +109,15 @@ Workflow `.github/workflows/chrome-extension-release.yml` при push в `main` 
 
 - DASH remux на JS слабее ffmpeg; при ошибке — fallback на `.video.mp4` + `.audio.m4a`
 - Очень длинные RuTube HLS могут упираться в память/IDB
-- Age-restricted YouTube — нужны cookies текущего браузера
+- Age-restricted YouTube — нужны cookies текущего браузера, если вы вошли в YouTube в этом браузере
+- Расширение не заменяет оконную программу `Yurudo.exe` и не требуется для неё
 - Native Messaging к десктопному Yurudo не используется
 
 ## Версии
 
 | Версия | Изменения |
 |--------|-----------|
-| 0.4.5 | Публичная установка: ссылки на GitHub Releases |
+| 0.4.5 | Публичная установка: ссылки на GitHub Releases. В документации указано, что расширение необязательно для `Yurudo.exe` и может использовать cookies текущей сессии браузера. |
 | 0.4.4 | YouTube: клиент VISIONOS с прямыми URL потоков; запасной разбор `ytInitialPlayerResponse` |
 | 0.4.3 | Innertube 403: ytInitialPlayerResponse, SAPISIDHASH, актуальные client versions |
 | 0.4.2 | MV3: убраны dynamic `import()` из service worker |

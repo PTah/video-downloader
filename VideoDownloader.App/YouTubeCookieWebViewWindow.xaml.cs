@@ -12,14 +12,16 @@ namespace VideoDownloader.App;
 public partial class YouTubeCookieWebViewWindow : Window
 {
     private readonly bool _russianUi;
+    private readonly bool _autoSaveToAppData;
     private bool _coreReady;
     private bool _initStarted;
 
     public string? ExportedCookiePath { get; private set; }
 
-    public YouTubeCookieWebViewWindow(bool russianUi)
+    public YouTubeCookieWebViewWindow(bool russianUi, bool autoSaveToAppData = false)
     {
         _russianUi = russianUi;
+        _autoSaveToAppData = autoSaveToAppData;
         InitializeComponent();
         ApplyLocalizedStrings();
     }
@@ -27,10 +29,16 @@ public partial class YouTubeCookieWebViewWindow : Window
     private void ApplyLocalizedStrings()
     {
         Title = T("YouTube — sign in", "YouTube — вход");
-        InstructionText.Text = T(
-            "Sign in to YouTube in the window below if required. When your account works, click «Save cookies» — you will be asked where to save the Netscape cookies file (the save dialog starts in the app folder by default).",
-            "При необходимости войдите в YouTube в окне ниже. Когда сайт открывается как обычно, нажмите «Сохранить cookies» — откроется запрос, куда сохранить файл Netscape (по умолчанию предлагается папка с приложением).");
-        SaveCookiesButton.Content = T("Save cookies", "Сохранить cookies");
+        InstructionText.Text = _autoSaveToAppData
+            ? T(
+                "This video needs a YouTube login. Sign in below, then click «Save cookies». Yurudo will store the cookies itself. The Chrome extension is not required.",
+                "Для этого ролика нужен вход в YouTube. Войдите ниже и нажмите «Сохранить cookies». Юрудо сама сохранит вход. Расширение Chrome не требуется.")
+            : T(
+                "Sign in to YouTube in the window below if required. When your account works, click «Save cookies» — you will be asked where to save the Netscape cookies file (the save dialog starts in the app folder by default).",
+                "При необходимости войдите в YouTube в окне ниже. Когда сайт открывается как обычно, нажмите «Сохранить cookies» — откроется запрос, куда сохранить файл Netscape (по умолчанию предлагается папка с приложением).");
+        SaveCookiesButton.Content = _autoSaveToAppData
+            ? T("Save cookies", "Сохранить cookies")
+            : T("Save cookies", "Сохранить cookies");
         CloseButton.Content = T("Close", "Закрыть");
         StatusText.Text = T("Initializing browser…", "Запуск встроенного браузера…");
     }
@@ -156,43 +164,69 @@ public partial class YouTubeCookieWebViewWindow : Window
                 return;
             }
 
-            var defaultDir = Path.GetFullPath(AppContext.BaseDirectory);
-            if (!Directory.Exists(defaultDir))
+            string dest;
+            if (_autoSaveToAppData)
             {
-                defaultDir = Environment.CurrentDirectory;
+                dest = YouTubeCookieAcquisition.DefaultCookiePath;
+            }
+            else
+            {
+                var defaultDir = Path.GetFullPath(AppContext.BaseDirectory);
+                if (!Directory.Exists(defaultDir))
+                {
+                    defaultDir = Environment.CurrentDirectory;
+                }
+
+                var saveDlg = new SaveFileDialog
+                {
+                    Title = T("Save cookies file", "Сохранить файл cookies"),
+                    FileName = "youtube_cookies_webview.txt",
+                    InitialDirectory = defaultDir,
+                    Filter = T(
+                        "Netscape cookies (*.txt)|*.txt|All files (*.*)|*.*",
+                        "Файл cookies Netscape (*.txt)|*.txt|Все файлы (*.*)|*.*"),
+                    DefaultExt = "txt",
+                    AddExtension = true,
+                    OverwritePrompt = true
+                };
+
+                if (saveDlg.ShowDialog(this) != true)
+                {
+                    return;
+                }
+
+                dest = saveDlg.FileName;
             }
 
-            var saveDlg = new SaveFileDialog
+            Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+            WebViewCookieNetscapeExporter.WriteFile(dest, cookies);
+            if (_autoSaveToAppData && !NetscapeCookieFile.FileHasLoginCookies(dest))
             {
-                Title = T("Save cookies file", "Сохранить файл cookies"),
-                FileName = "youtube_cookies_webview.txt",
-                InitialDirectory = defaultDir,
-                Filter = T(
-                    "Netscape cookies (*.txt)|*.txt|All files (*.*)|*.*",
-                    "Файл cookies Netscape (*.txt)|*.txt|Все файлы (*.*)|*.*"),
-                DefaultExt = "txt",
-                AddExtension = true,
-                OverwritePrompt = true
-            };
-
-            if (saveDlg.ShowDialog(this) != true)
-            {
+                MessageBox.Show(
+                    this,
+                    T("YouTube login cookies were not found. Sign in and try again.",
+                        "Cookies входа в YouTube не найдены. Войдите в аккаунт и повторите."),
+                    T("Cookies", "Cookies"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
                 return;
             }
 
-            var dest = saveDlg.FileName;
-            WebViewCookieNetscapeExporter.WriteFile(dest, cookies);
+            YouTubeCookieAcquisition.PersistCookiePath(dest);
             ExportedCookiePath = dest;
 
             AppSessionLog.Write("CookiesTest", $"WebView export saved Netscape file: {dest}");
 
             StatusText.Text = T($"Saved: {dest}", $"Сохранено: {dest}");
-            MessageBox.Show(
-                this,
-                T($"Cookies saved:\n{dest}", $"Cookies сохранены:\n{dest}"),
-                T("Cookies", "Cookies"),
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
+            if (!_autoSaveToAppData)
+            {
+                MessageBox.Show(
+                    this,
+                    T($"Cookies saved:\n{dest}", $"Cookies сохранены:\n{dest}"),
+                    T("Cookies", "Cookies"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
 
             DialogResult = true;
             Close();
